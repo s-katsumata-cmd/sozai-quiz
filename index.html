@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="惣菜テスト">
+<meta name="theme-color" content="#0a5c45">
+<title>惣菜製造　技能テスト</title>
+<style>
+:root{--g:#0a5c45;--gm:#1D9E75;--gl:#E1F5EE;--ok:#2d7a3a;--okb:#eaf5ec;--ng:#b83232;--ngb:#fdecea;--tx:#1a1a1a;--tx2:#555;--bd:#dde8e4;--bg:#f5f8f7;--cd:#fff;--r:14px;--rs:10px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;color:var(--tx);overscroll-behavior:none}
+#splash{position:fixed;inset:0;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;cursor:pointer}
+.sp-icon{width:88px;height:88px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:20px;box-shadow:0 4px 24px rgba(0,0,0,.2)}
+.sp-title{font-size:22px;font-weight:700;color:#fff;margin-bottom:6px;text-align:center;line-height:1.4}
+.sp-sub{font-size:13px;color:rgba(255,255,255,.75);text-align:center}
+.sp-hint{font-size:12px;color:rgba(255,255,255,.5);margin-top:24px}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+.page{display:none;flex-direction:column;height:100%}
+.page.active{display:flex}
+.hdr{background:var(--g);padding:14px 16px;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.hdr-inner{display:flex;align-items:center;justify-content:space-between}
+.hdr-title{font-size:15px;font-weight:700;color:#fff}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.7);margin-top:2px}
+.hdr-cnt{font-size:13px;font-weight:600;color:rgba(255,255,255,.9);background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px}
+.prog-wrap{background:rgba(255,255,255,.3);height:4px}
+.prog-fill{background:#fff;height:4px;transition:width .3s}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 90px}
+.card{background:var(--cd);border-radius:var(--r);padding:16px;margin-bottom:10px;border:1px solid var(--bd)}
+.cat-badge{display:inline-block;font-size:11px;background:var(--gl);color:var(--g);border-radius:99px;padding:3px 10px;margin-bottom:10px;font-weight:600}
+.q-text{font-size:16px;line-height:1.8;font-weight:500}
+ruby rt{font-size:.55em;color:var(--tx2);font-weight:400}
+.choices{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.choice{background:var(--cd);border:1.5px solid var(--bd);border-radius:var(--rs);padding:13px 14px;text-align:left;cursor:pointer;width:100%;font-family:inherit;transition:background .1s}
+.choice:active{background:#f0f4f3}
+.choice .num{font-size:12px;color:var(--tx2);margin-bottom:3px;font-weight:600}
+.choice .jp{font-size:15px;color:var(--tx);line-height:1.55}
+.choice.correct{background:var(--okb);border-color:var(--ok)}
+.choice.correct .jp{color:var(--ok)}
+.choice.wrong{background:var(--ngb);border-color:var(--ng)}
+.choice.wrong .jp{color:var(--ng)}
+.choice:disabled{cursor:default}
+.ans-card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:14px;display:none}
+.ans-card.show{display:block}
+.ans-label{font-size:11px;font-weight:700;color:var(--tx2);margin-bottom:6px}
+.ans-result{font-size:15px;font-weight:700;margin-bottom:10px;padding:10px 14px;border-radius:var(--rs)}
+.ans-result.ok{background:var(--okb);color:var(--ok)}
+.ans-result.ng{background:var(--ngb);color:var(--ng)}
+.ans-q-jp{font-size:14px;line-height:1.65;color:var(--tx);margin-bottom:6px}
+.ans-q-vn{font-size:13px;color:var(--tx2);font-style:italic;border-left:3px solid var(--gm);padding-left:9px;line-height:1.55;margin-bottom:12px}
+.divider{border:none;border-top:1px solid var(--bd);margin:10px 0}
+.exp-jp{font-size:13px;line-height:1.65;color:var(--tx);margin-bottom:6px}
+.exp-vn{font-size:12px;color:var(--tx2);font-style:italic;border-left:3px solid #9FE1CB;padding-left:9px;line-height:1.55}
+.btn-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:10px 14px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.btn-next{width:100%;background:var(--g);color:#fff;border:none;border-radius:var(--r);padding:15px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-next:active{background:#084d39}
+/* HOME */
+.home-hdr{background:var(--g);padding:20px;padding-top:calc(env(safe-area-inset-top,0px)+24px);text-align:center}
+.home-icon{font-size:52px;margin-bottom:12px}
+.home-title{font-size:22px;font-weight:800;color:#fff;margin-bottom:4px;line-height:1.3}
+.home-sub{font-size:13px;color:rgba(255,255,255,.75)}
+.home-body{flex:1;padding:18px 14px;padding-bottom:calc(env(safe-area-inset-bottom,0px)+18px);overflow-y:auto}
+.info-card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--r);padding:4px 16px;margin-bottom:14px}
+.info-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.info-row:last-child{border-bottom:none}
+.info-icon{font-size:20px;width:30px;text-align:center}
+.info-label{font-size:12px;color:var(--tx2)}
+.info-val{font-size:15px;font-weight:600;color:var(--tx)}
+.btn-start{width:100%;background:var(--g);color:#fff;border:none;border-radius:var(--r);padding:17px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:10px}
+.btn-start:active{background:#084d39}
+.note{font-size:12px;color:var(--tx2);text-align:center;line-height:1.6}
+/* SCORE */
+.sc-hdr{background:var(--g);padding:20px;padding-top:calc(env(safe-area-inset-top,0px)+20px);text-align:center}
+.sc-circle{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 14px}
+.sc-num{font-size:38px;font-weight:800;color:#fff;line-height:1}
+.sc-den{font-size:13px;color:rgba(255,255,255,.7);margin-top:2px}
+.sc-pct{font-size:22px;font-weight:700;color:#fff;margin-bottom:5px}
+.sc-msg{font-size:14px;color:rgba(255,255,255,.9)}
+.sc-mvn{font-size:12px;color:rgba(255,255,255,.7);font-style:italic;margin-top:3px}
+.sc-body{flex:1;padding:18px 14px;padding-bottom:calc(env(safe-area-inset-bottom,0px)+18px);overflow-y:auto}
+.bd-title{font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.bd-grid{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.bd-item{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rs);padding:11px 14px;display:flex;align-items:center;justify-content:space-between}
+.bd-cat{font-size:13px;color:var(--tx)}
+.bd-sc{font-size:16px;font-weight:700;color:var(--g)}
+.btn-restart{width:100%;background:var(--g);color:#fff;border:none;border-radius:var(--r);padding:15px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-restart:active{background:#084d39}
+</style>
+</head>
+<body>
+
+<div id="splash" onclick="hideSplash()">
+  <div class="sp-icon">🥗</div>
+  <div class="sp-title">惣菜製造<br>技能テスト</div>
+  <div class="sp-sub">Bài kiểm tra kỹ năng chế biến thức ăn sẵn</div>
+  <div class="sp-hint">タップして開始 / Nhấn để bắt đầu</div>
+</div>
+
+<div id="app">
+
+  <div id="home-page" class="page">
+    <div class="home-hdr">
+      <div class="home-icon">🥗</div>
+      <div class="home-title"><ruby>惣菜<rt>そうざい</rt></ruby><ruby>製造<rt>せいぞう</rt></ruby><br><ruby>技能<rt>ぎのう</rt></ruby>テスト</div>
+      <div class="home-sub">Bài kiểm tra kỹ năng chế biến thức ăn sẵn</div>
+    </div>
+    <div class="home-body">
+      <div class="info-card">
+        <div class="info-row"><div class="info-icon">📝</div><div><div class="info-label"><ruby>問題数<rt>もんだいすう</rt></ruby> / Số câu</div><div class="info-val">20<ruby>問<rt>もん</rt></ruby>（ランダム）</div></div></div>
+        <div class="info-row"><div class="info-icon">🔀</div><div><div class="info-label"><ruby>問題<rt>もんだい</rt></ruby>バンク / Ngân hàng</div><div class="info-val"><ruby>全<rt>ぜん</rt></ruby>100<ruby>問<rt>もん</rt></ruby></div></div></div>
+        <div class="info-row"><div class="info-icon">🇻🇳</div><div><div class="info-label">Giải thích / <ruby>解説<rt>かいせつ</rt></ruby></div><div class="info-val"><ruby>解答後<rt>かいとうご</rt></ruby>にベトナム語あり</div></div></div>
+        <div class="info-row"><div class="info-icon">📚</div><div><div class="info-label"><ruby>範囲<rt>はんい</rt></ruby> / Phạm vi</div><div class="info-val">第1〜5<ruby>章<rt>しょう</rt></ruby>・<ruby>専門級<rt>せんもんきゅう</rt></ruby></div></div></div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">✏️　スタート / Bắt đầu</button>
+      <div class="note"><ruby>問題<rt>もんだい</rt></ruby>は<ruby>毎回<rt>まいかい</rt></ruby>ランダムに<ruby>出題<rt>しゅつだい</rt></ruby>されます<br>Câu hỏi được chọn ngẫu nhiên mỗi lần</div>
+    </div>
+  </div>
+
+  <div id="quiz-page" class="page">
+    <div class="hdr">
+      <div class="hdr-inner">
+        <div><div class="hdr-title"><ruby>惣菜<rt>そうざい</rt></ruby><ruby>製造<rt>せいぞう</rt></ruby>　<ruby>技能<rt>ぎのう</rt></ruby>テスト</div><div class="hdr-sub">Bài kiểm tra kỹ năng</div></div>
+        <div class="hdr-cnt" id="hcount">1 / 20</div>
+      </div>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="scroll" id="qscroll"><div id="quiz-area"></div></div>
+    <div class="btn-bar" id="btn-bar" style="display:none">
+      <button class="btn-next" id="btn-next" onclick="next()">次の問題へ →</button>
+    </div>
+  </div>
+
+  <div id="score-page" class="page">
+    <div class="sc-hdr">
+      <div class="sc-circle"><div class="sc-num" id="sc-num">0</div><div class="sc-den" id="sc-den">/ 20</div></div>
+      <div class="sc-pct" id="sc-pct"></div>
+      <div class="sc-msg" id="sc-msg"></div>
+      <div class="sc-mvn" id="sc-mvn"></div>
+    </div>
+    <div class="sc-body">
+      <div class="bd-title"><ruby>章<rt>しょう</rt></ruby>ごとの<ruby>結果<rt>けっか</rt></ruby> / Kết quả theo chương</div>
+      <div class="bd-grid" id="bd-grid"></div>
+      <button class="btn-restart" onclick="goHome()">🏠　ホームに戻る / Về trang chủ</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var Q=[
+{cat:"第1章　惣菜の基礎知識",q:"<ruby>油<rt>あぶら</rt></ruby>で　あげた　コロッケは　そうざいですか？",qvn:"Croquette chiên dầu có phải là 'sōzai' không?",choices:[{jp:"はい、そうざいです。",ok:true},{jp:"いいえ、そうざいでは　ありません。",ok:false},{jp:"わかりません。",ok:false}],ej:"<ruby>油<rt>あぶら</rt></ruby>で　あげた　コロッケは　そうざいです。",ev:"Croquette chiên dầu là sōzai (thức ăn sẵn)."},
+{cat:"第1章　惣菜の基礎知識",q:"ごまあえは　そうざいですか？",qvn:"Goma-ae có phải là sōzai không?",choices:[{jp:"はい、そうざいです。",ok:true},{jp:"いいえ、そうざいでは　ありません。",ok:false},{jp:"わかりません。",ok:false}],ej:"ごまあえは　そうざいです。",ev:"Goma-ae là sōzai."},
+{cat:"第1章　惣菜の基礎知識",q:"むした　しゅうまいは　そうざいですか？",qvn:"Há cảo hấp có phải là sōzai không?",choices:[{jp:"はい、そうざいです。",ok:true},{jp:"いいえ、そうざいでは　ありません。",ok:false},{jp:"はんそうざいです。",ok:false}],ej:"むした　しゅうまいは　そうざいです。",ev:"Há cảo hấp là sōzai."},
+{cat:"第1章　惣菜の基礎知識",q:"すのものは　そうざいですか？",qvn:"Món dấm (sunomono) có phải là sōzai không?",choices:[{jp:"はい、そうざいです。",ok:true},{jp:"いいえ、そうざいでは　ありません。",ok:false},{jp:"わかりません。",ok:false}],ej:"すのものは　そうざいです。",ev:"Món dấm là sōzai."},
+{cat:"第1章　惣菜の基礎知識",q:"にた　かぼちゃは　そうざいですか？",qvn:"Bí ngô ninh có phải là sōzai không?",choices:[{jp:"はい、そうざいです。",ok:true},{jp:"いいえ、そうざいでは　ありません。",ok:false},{jp:"デザートです。",ok:false}],ej:"にた　かぼちゃは　そうざいです。",ev:"Bí ngô ninh là sōzai."},
+{cat:"第1章　惣菜の基礎知識",q:"ぽてとさらだは　そうざいですか？",qvn:"Salad khoai tây có phải là sōzai không?",choices:[{jp:"はい、そうざいです。",ok:true},{jp:"いいえ、そうざいでは　ありません。",ok:false},{jp:"サラダなので　そうざいでは　ありません。",ok:false}],ej:"ぽてとさらだは　そうざいです。",ev:"Salad khoai tây là sōzai."},
+{cat:"第1章　惣菜の基礎知識",q:"むした　じゃがいもと　さっきんした　にんじんを　まぜたものは　なんですか？",qvn:"Khoai tây hấp trộn cà rốt tiệt trùng là gì?",choices:[{jp:"そうざいです。",ok:true},{jp:"そうざいでは　ありません。",ok:false},{jp:"はんそうざいです。",ok:false}],ej:"むした　じゃがいもと　さっきんした　にんじんを　まぜたものは　そうざいです。",ev:"Khoai tây hấp trộn cà rốt tiệt trùng là sōzai."},
+{cat:"第2章　衛生管理",q:"スライサーする　<ruby>食材<rt>しょくざい</rt></ruby>を　かえるときは　どうしますか？",qvn:"Khi đổi nguyên liệu thái, phải làm gì?",choices:[{jp:"いちど　スライサーを　あらいます。",ok:true},{jp:"そのまま　つかいます。",ok:false},{jp:"スライサーを　とめます。",ok:false}],ej:"スライサーする　<ruby>食材<rt>しょくざい</rt></ruby>を　かえるときは　いちど　スライサーを　あらいます。",ev:"Khi đổi nguyên liệu, phải rửa sạch máy thái một lần."},
+{cat:"第2章　衛生管理",q:"れいとうの　えびを　かいとうするときは　どこに　いれますか？",qvn:"Khi rã đông tôm, cho vào đâu?",choices:[{jp:"とれーや　こんてなには　いれません。",ok:true},{jp:"とれーや　こんてなに　いれます。",ok:false},{jp:"シンクに　そのまま　いれます。",ok:false}],ej:"れいとうの　えびを　かいとうするときは　とれーや　こんてなには　いれません。",ev:"Khi rã đông tôm, không cho vào khay hoặc thùng chứa."},
+{cat:"第2章　衛生管理",q:"れいとうにくを　かいとうするときは　どこに　いれますか？",qvn:"Khi rã đông thịt, cho vào đâu?",choices:[{jp:"とれーや　こんてなに　いれます。",ok:true},{jp:"とれーや　こんてなには　いれません。",ok:false},{jp:"シンクに　そのまま　おきます。",ok:false}],ej:"れいとうにくを　かいとうするときは　とれーや　こんてなに　いれます。",ev:"Khi rã đông thịt, cho vào khay hoặc thùng chứa."},
+{cat:"第2章　衛生管理",q:"<ruby>殺菌剤<rt>さっきんざい</rt></ruby>の　<ruby>濃度<rt>のうど</rt></ruby>は　どうしますか？",qvn:"Nồng độ chất diệt khuẩn phải như thế nào?",choices:[{jp:"<ruby>基準<rt>きじゅん</rt></ruby>どおりに　します。",ok:true},{jp:"<ruby>基準<rt>きじゅん</rt></ruby>より　こくします。",ok:false},{jp:"<ruby>基準<rt>きじゅん</rt></ruby>より　うすくします。",ok:false}],ej:"<ruby>殺菌剤<rt>さっきんざい</rt></ruby>の　<ruby>濃度<rt>のうど</rt></ruby>は　<ruby>基準<rt>きじゅん</rt></ruby>どおりに　します。こくしても　うすくしても　いけません。",ev:"Nồng độ chất diệt khuẩn phải đúng theo tiêu chuẩn."},
+{cat:"第2章　衛生管理",q:"<ruby>爪<rt>つめ</rt></ruby>は　どうしますか？",qvn:"Móng tay phải như thế nào?",choices:[{jp:"いつも　みじかく　きって　おきます。",ok:true},{jp:"ながく　のばして　います。",ok:false},{jp:"マニキュアを　ぬっても　よいです。",ok:false}],ej:"<ruby>爪<rt>つめ</rt></ruby>は　いつも　みじかく　きって　おきます。マニキュアを　ぬったまま　<ruby>仕事<rt>しごと</rt></ruby>を　しては　いけません。",ev:"Móng tay phải luôn cắt ngắn. Không được làm việc khi sơn móng tay."},
+{cat:"第2章　衛生管理",q:"マニキュアを　ぬったまま　<ruby>仕事<rt>しごと</rt></ruby>を　しても　よいですか？",qvn:"Có được làm việc khi đang sơn móng tay không?",choices:[{jp:"いいえ、いけません。",ok:true},{jp:"はい、きれいなら　よいです。",ok:false},{jp:"てぶくろを　すれば　よいです。",ok:false}],ej:"マニキュアを　ぬったまま　<ruby>仕事<rt>しごと</rt></ruby>を　しては　いけません。",ev:"Không được làm việc khi đang sơn móng tay."},
+{cat:"第2章　衛生管理",q:"<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>に　<ruby>食材<rt>しょくざい</rt></ruby>を　<ruby>保管<rt>ほかん</rt></ruby>するときは　どうしますか？",qvn:"Khi bảo quản thực phẩm trong tủ lạnh, phải làm gì?",choices:[{jp:"ようきに　ふたを　します。",ok:true},{jp:"ふたを　しないで　いれます。",ok:false},{jp:"なんでも　いれて　よいです。",ok:false}],ej:"<ruby>食材<rt>しょくざい</rt></ruby>を　<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>に　<ruby>保管<rt>ほかん</rt></ruby>するときは　ようきに　ふたを　します。",ev:"Khi bảo quản thực phẩm trong tủ lạnh, phải đậy nắp hộp chứa."},
+{cat:"第2章　衛生管理",q:"ゆかや　かべは　どうしますか？",qvn:"Sàn nhà và tường phải như thế nào?",choices:[{jp:"きれいに　そうじします。",ok:true},{jp:"そうじ　しません。",ok:false},{jp:"ときどき　そうじします。",ok:false}],ej:"ゆかや　かべは　きれいに　そうじします。",ev:"Sàn nhà và tường phải được vệ sinh sạch sẽ."},
+{cat:"第2章　衛生管理",q:"にくと　やさいを　きるときは　まないたを　どうしますか？",qvn:"Khi cắt thịt và rau, cần dùng thớt như thế nào?",choices:[{jp:"べつべつの　まないたを　つかいます。",ok:true},{jp:"おなじ　まないたを　つかいます。",ok:false},{jp:"どちらでも　よいです。",ok:false}],ej:"にくと　やさいを　きるときは　べつべつの　まないたを　つかいます。",ev:"Khi cắt thịt và rau, phải dùng thớt riêng biệt."},
+{cat:"第2章　衛生管理",q:"もりつけ　さぎょうを　おこなう　さぎょうしつに　だんぼーるばこを　いれても　よいですか？",qvn:"Có được mang thùng carton vào phòng thao tác sạch không?",choices:[{jp:"いいえ、いれては　いけません。",ok:true},{jp:"はい、いれても　よいです。",ok:false},{jp:"ちいさいものなら　よいです。",ok:false}],ej:"もりつけ　さぎょうを　おこなう　さぎょうしつには　だんぼーるばこを　いれては　いけません。",ev:"Không được mang thùng carton vào phòng thao tác sạch."},
+{cat:"第2章　衛生管理",q:"さぎょうばが　あつくても　まどを　あけて　よいですか？",qvn:"Phòng làm việc nóng, có được mở cửa sổ không?",choices:[{jp:"いいえ、まどを　あけては　いけません。",ok:true},{jp:"はい、まどを　あけて　よいです。",ok:false},{jp:"すこしなら　あけて　よいです。",ok:false}],ej:"さぎょうばが　あつくても　まどを　あけては　いけません。むしや　ほこりが　はいります。",ev:"Dù phòng nóng, cũng không được mở cửa sổ vì côn trùng và bụi sẽ vào."},
+{cat:"第2章　衛生管理",q:"さぎょうちゅうに　あつくなったので　ぼうしを　ぬいでも　よいですか？",qvn:"Khi làm việc thấy nóng, có được tháo mũ không?",choices:[{jp:"いいえ、ぬいでは　いけません。",ok:true},{jp:"はい、ぬいでも　よいです。",ok:false},{jp:"すこしの　あいだなら　よいです。",ok:false}],ej:"さぎょうちゅうに　あつくなっても　ぼうしを　ぬいでは　いけません。",ev:"Dù nóng trong khi làm việc, cũng không được tháo mũ."},
+{cat:"第2章　衛生管理",q:"さぎょうちゅうに　あつくなったので　そでを　まくっても　よいですか？",qvn:"Khi làm việc thấy nóng, có được xắn tay áo không?",choices:[{jp:"いいえ、まくっては　いけません。",ok:true},{jp:"はい、まくっても　よいです。",ok:false},{jp:"すこしなら　よいです。",ok:false}],ej:"さぎょうちゅうに　あつくなっても　そでを　まくっては　いけません。",ev:"Dù nóng, cũng không được xắn tay áo."},
+{cat:"第2章　衛生管理",q:"トイレから　でるときに　てを　あらいますか？",qvn:"Khi ra khỏi nhà vệ sinh, có rửa tay không?",choices:[{jp:"はい、かならず　てを　あらいます。",ok:true},{jp:"いいえ、あらわなくても　よいです。",ok:false},{jp:"きたなくなければ　あらわなくても　よいです。",ok:false}],ej:"トイレから　でるときは　かならず　てを　あらいます。",ev:"Khi ra khỏi nhà vệ sinh, bắt buộc phải rửa tay."},
+{cat:"第2章　衛生管理",q:"ふくろに　はいった　<ruby>食材<rt>しょくざい</rt></ruby>を　もりつけに　つかうときは　どうしますか？",qvn:"Khi dùng thực phẩm đóng túi để bày, cần làm gì trước?",choices:[{jp:"ふくろの　ひょうめんを　しょうどくして　から　かいふうします。",ok:true},{jp:"そのまま　あけます。",ok:false},{jp:"みずで　あらって　から　あけます。",ok:false}],ej:"ふくろの　ひょうめんを　しょうどくして　から　かいふうします。",ev:"Phải khử trùng bề mặt túi trước khi mở."},
+{cat:"第3章　惣菜加工の実際",q:"コロッケを　あげた　あと　どこの　<ruby>温度<rt>おんど</rt></ruby>を　はかりますか？",qvn:"Sau khi chiên croquette, đo nhiệt độ ở đâu?",choices:[{jp:"<ruby>中心<rt>ちゅうしん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ok:true},{jp:"<ruby>表面<rt>ひょうめん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ok:false},{jp:"どこでも　よいです。",ok:false}],ej:"コロッケを　あげたときは　<ruby>中心<rt>ちゅうしん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ev:"Sau khi chiên croquette, phải đo nhiệt độ lõi bên trong."},
+{cat:"第3章　惣菜加工の実際",q:"はんばーぐを　やいた　あと　どこの　<ruby>温度<rt>おんど</rt></ruby>を　はかりますか？",qvn:"Sau khi nướng hamburger, đo nhiệt độ ở đâu?",choices:[{jp:"<ruby>表面<rt>ひょうめん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ok:true},{jp:"<ruby>中心<rt>ちゅうしん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ok:false},{jp:"どこでも　よいです。",ok:false}],ej:"はんばーぐを　やいたあとは　<ruby>表面<rt>ひょうめん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ev:"Sau khi nướng hamburger, đo nhiệt độ bề mặt."},
+{cat:"第3章　惣菜加工の実際",q:"こめを　たくときは　なにが　たいせつですか？",qvn:"Khi nấu cơm, điều gì quan trọng?",choices:[{jp:"みずの　りょうが　たいせつです。",ok:true},{jp:"ひの　いろが　たいせつです。",ok:false},{jp:"<ruby>時間<rt>じかん</rt></ruby>だけが　たいせつです。",ok:false}],ej:"こめを　たくときは　みずの　りょうが　たいせつです。",ev:"Khi nấu cơm, lượng nước rất quan trọng."},
+{cat:"第3章　惣菜加工の実際",q:"フライヤーに　たいりょうの　<ruby>食材<rt>しょくざい</rt></ruby>を　いれると　どうなりますか？",qvn:"Nếu cho quá nhiều thực phẩm vào fryer, điều gì xảy ra?",choices:[{jp:"<ruby>油<rt>あぶら</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>が　さがり　きんとうに　かねつ　できません。",ok:true},{jp:"<ruby>油<rt>あぶら</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>が　あがります。",ok:false},{jp:"はやく　あがります。",ok:false}],ej:"フライヤーに　たいりょうの　<ruby>食材<rt>しょくざい</rt></ruby>を　いれると　<ruby>油<rt>あぶら</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>が　さがり　きんとうに　かねつ　できません。",ev:"Cho quá nhiều thực phẩm, nhiệt độ dầu giảm và không chiên đều được."},
+{cat:"第3章　惣菜加工の実際",q:"フライヤーの　なかの　あげかすは　どうしますか？",qvn:"Cặn chiên trong fryer phải xử lý thế nào?",choices:[{jp:"とります。",ok:true},{jp:"そのまま　にします。",ok:false},{jp:"<ruby>油<rt>あぶら</rt></ruby>を　かえれば　よいです。",ok:false}],ej:"フライヤーの　なかの　あげかすは　とります。そのままにすると　あじが　わるくなります。",ev:"Phải vớt cặn chiên. Để lại sẽ làm hỏng vị thức ăn."},
+{cat:"第3章　惣菜加工の実際",q:"かねつちょうりを　するときは　なにに　ちゅういしますか？",qvn:"Khi chế biến bằng nhiệt, cần chú ý điều gì?",choices:[{jp:"やけどに　ちゅういします。",ok:true},{jp:"すべりに　ちゅういします。",ok:false},{jp:"<ruby>時間<rt>じかん</rt></ruby>だけに　ちゅういします。",ok:false}],ej:"かねつちょうりを　するときは　やけどに　ちゅういします。",ev:"Khi chế biến bằng nhiệt, phải chú ý tránh bỏng."},
+{cat:"第3章　惣菜加工の実際",q:"じょうきで　ちょうりすることを　なんと　いいますか？",qvn:"Chế biến bằng hơi nước gọi là gì?",choices:[{jp:"むすと　いいます。",ok:true},{jp:"あげると　いいます。",ok:false},{jp:"やくと　いいます。",ok:false}],ej:"じょうきで　ちょうりすることを　むすと　いいます。",ev:"Chế biến bằng hơi nước gọi là 'musu' (hấp)."},
+{cat:"第3章　惣菜加工の実際",q:"こんべくしょんおーぶんの　なかは　いちに　よって　<ruby>温度<rt>おんど</rt></ruby>が　ちがいますか？",qvn:"Nhiệt độ trong lò đối lưu có khác nhau tùy vị trí không?",choices:[{jp:"はい、ちがいます。",ok:true},{jp:"いいえ、どこも　おなじです。",ok:false},{jp:"うえだけ　たかいです。",ok:false}],ej:"こんべくしょんおーぶんの　なかは　いちに　よって　<ruby>温度<rt>おんど</rt></ruby>が　ちがいます。",ev:"Nhiệt độ trong lò đối lưu khác nhau tùy vị trí."},
+{cat:"第4章　安全な作業",q:"<ruby>機械<rt>きかい</rt></ruby>が　うごいているときは　どうしますか？",qvn:"Khi máy đang hoạt động, phải làm gì?",choices:[{jp:"<ruby>機械<rt>きかい</rt></ruby>に　<ruby>手<rt>て</rt></ruby>を　ふれては　いけません。",ok:true},{jp:"<ruby>手<rt>て</rt></ruby>を　ふれても　よいです。",ok:false},{jp:"すぐに　とめます。",ok:false}],ej:"<ruby>機械<rt>きかい</rt></ruby>が　うごいているときは　<ruby>機械<rt>きかい</rt></ruby>に　<ruby>手<rt>て</rt></ruby>を　ふれては　いけません。",ev:"Khi máy đang hoạt động, tuyệt đối không được chạm tay vào máy."},
+{cat:"第4章　安全な作業",q:"<ruby>機械<rt>きかい</rt></ruby>から　いつもと　ちがう　おとが　したら　どうしますか？",qvn:"Khi máy phát ra tiếng bất thường, phải làm gì?",choices:[{jp:"すぐに　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ok:true},{jp:"そのまま　つかいます。",ok:false},{jp:"おとが　おおきくなったら　とめます。",ok:false}],ej:"<ruby>機械<rt>きかい</rt></ruby>から　いつもと　ちがう　おとが　したら　すぐに　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ev:"Khi máy phát tiếng bất thường, phải dừng máy ngay lập tức."},
+{cat:"第4章　安全な作業",q:"<ruby>床<rt>ゆか</rt></ruby>が　ぬれていたら　どうしますか？",qvn:"Khi sàn bị ướt, phải làm gì?",choices:[{jp:"すぐに　ふきます。",ok:true},{jp:"そのまま　にします。",ok:false},{jp:"かんそうするまで　まちます。",ok:false}],ej:"<ruby>床<rt>ゆか</rt></ruby>が　ぬれていたら　すぐに　ふきます。",ev:"Khi sàn bị ướt, phải lau ngay lập tức."},
+{cat:"第4章　安全な作業",q:"<ruby>工場<rt>こうじょう</rt></ruby>の　なかを　はしっても　よいですか？",qvn:"Có được chạy trong nhà xưởng không?",choices:[{jp:"いいえ、はしっては　いけません。",ok:true},{jp:"いそいでいれば　はしっても　よいです。",ok:false},{jp:"ひとが　いなければ　はしっても　よいです。",ok:false}],ej:"<ruby>工場<rt>こうじょう</rt></ruby>の　なかを　はしっては　いけません。きけんです。",ev:"Không được chạy trong nhà xưởng. Rất nguy hiểm."},
+{cat:"第4章　安全な作業",q:"せんざいを　つかうときは　なにに　ちゅういしますか？",qvn:"Khi dùng chất tẩy rửa, cần chú ý điều gì?",choices:[{jp:"めに　はいらないように　ちゅういします。",ok:true},{jp:"なめても　よいです。",ok:false},{jp:"<ruby>手<rt>て</rt></ruby>に　ついても　よいです。",ok:false}],ej:"せんざいを　つかうときは　めに　はいらないように　ちゅういします。",ev:"Khi dùng chất tẩy rửa, phải chú ý không để vào mắt."},
+{cat:"第4章　安全な作業",q:"<ruby>食材<rt>しょくざい</rt></ruby>を　スライスしているときに　スライサーの　かばーを　はずしても　よいですか？",qvn:"Khi đang thái, có được tháo nắp bảo vệ không?",choices:[{jp:"いいえ、はずしては　いけません。",ok:true},{jp:"はい、はずしても　よいです。",ok:false},{jp:"ゆっくり　うごかせば　よいです。",ok:false}],ej:"<ruby>食材<rt>しょくざい</rt></ruby>を　スライスしているときに　スライサーの　かばーを　はずしては　いけません。",ev:"Khi đang thái, không được tháo nắp bảo vệ."},
+{cat:"第4章　安全な作業",q:"<ruby>調理中<rt>ちょうりちゅう</rt></ruby>に　ガスの　ひが　きえたら　どうしますか？",qvn:"Khi đang nấu mà lửa gas tắt, phải làm gì?",choices:[{jp:"ガスが　もれているかも　しれないので　ひを　つけては　いけません。",ok:true},{jp:"すぐに　ひを　つけます。",ok:false},{jp:"まどを　しめます。",ok:false}],ej:"ガスの　ひが　きえたら　ガスが　もれているかのうせいが　あるため　ひを　つけては　いけません。",ev:"Lửa gas tắt có thể rò gas. Tuyệt đối không được bật lửa."},
+{cat:"第4章　安全な作業",q:"ひじょうていしボタンは　どんなときに　つかいますか？",qvn:"Nút dừng khẩn cấp được dùng khi nào?",choices:[{jp:"きけんなときに　おして　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ok:true},{jp:"つかいおわったときに　おします。",ok:false},{jp:"つかいはじめるときに　おします。",ok:false}],ej:"ひじょうていしボタンは　きけんなときに　おして　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ev:"Nút dừng khẩn cấp dùng khi nguy hiểm để dừng máy."},
+{cat:"第4章　安全な作業",q:"<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>の　とびらを　しめるまえに　どうしますか？",qvn:"Trước khi đóng cửa tủ lạnh, cần làm gì?",choices:[{jp:"なかに　ひとが　いないか　かくにんします。",ok:true},{jp:"そのまま　しめます。",ok:false},{jp:"<ruby>温度<rt>おんど</rt></ruby>を　かくにんします。",ok:false}],ej:"<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>の　とびらを　しめるまえに　なかに　ひとが　いないか　かくにんします。",ev:"Trước khi đóng cửa tủ lạnh, phải kiểm tra xem có người bên trong không."},
+{cat:"第5章　設備・機械・器具",q:"<ruby>中心温度計<rt>ちゅうしんおんどけい</rt></ruby>は　なにを　はかる　きぐですか？",qvn:"Nhiệt kế lõi dùng để đo gì?",choices:[{jp:"<ruby>食品<rt>しょくひん</rt></ruby>の　<ruby>中心<rt>ちゅうしん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ok:true},{jp:"<ruby>食品<rt>しょくひん</rt></ruby>の　<ruby>表面<rt>ひょうめん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ok:false},{jp:"へやの　<ruby>温度<rt>おんど</rt></ruby>を　はかります。",ok:false}],ej:"<ruby>中心温度計<rt>ちゅうしんおんどけい</rt></ruby>は　<ruby>食品<rt>しょくひん</rt></ruby>の　<ruby>中心<rt>ちゅうしん</rt></ruby>の　<ruby>温度<rt>おんど</rt></ruby>を　はかる　きぐです。",ev:"Nhiệt kế lõi là dụng cụ đo nhiệt độ phần lõi của thực phẩm."},
+{cat:"第5章　設備・機械・器具",q:"けいりょうかっぷは　どうやって　はかりますか？",qvn:"Cốc đong được dùng như thế nào?",choices:[{jp:"まっすぐ　たてて　はかります。",ok:true},{jp:"かっぷを　かたむけて　はかります。",ok:false},{jp:"どちらでも　よいです。",ok:false}],ej:"けいりょうかっぷは　まっすぐ　たてて　はかります。かたむけると　せいかくに　はかれません。",ev:"Cốc đong phải đặt thẳng đứng để đo chính xác."},
+{cat:"第5章　設備・機械・器具",q:"サラダミキサーは　なにを　する　<ruby>機械<rt>きかい</rt></ruby>ですか？",qvn:"Máy trộn salad dùng để làm gì?",choices:[{jp:"やさいを　まぜる　<ruby>機械<rt>きかい</rt></ruby>です。",ok:true},{jp:"いためものを　つくる　<ruby>機械<rt>きかい</rt></ruby>です。",ok:false},{jp:"やさいを　きる　<ruby>機械<rt>きかい</rt></ruby>です。",ok:false}],ej:"サラダミキサーは　やさいを　まぜる　<ruby>機械<rt>きかい</rt></ruby>です。",ev:"Máy trộn salad là máy dùng để trộn rau."},
+{cat:"第5章　設備・機械・器具",q:"サラダミキサーが　うごいているときは　なかに　<ruby>手<rt>て</rt></ruby>を　いれても　よいですか？",qvn:"Khi máy trộn salad đang chạy, có được cho tay vào không?",choices:[{jp:"いいえ、いれては　いけません。",ok:true},{jp:"はい、いれても　よいです。",ok:false},{jp:"ゆっくり　うごかせば　よいです。",ok:false}],ej:"サラダミキサーが　うごいているときは　なかに　<ruby>手<rt>て</rt></ruby>を　いれては　いけません。",ev:"Khi máy trộn đang chạy, tuyệt đối không được cho tay vào."},
+{cat:"第5章　設備・機械・器具",q:"サラダミキサーを　あらうときは　どうしますか？",qvn:"Khi rửa máy trộn salad, phải làm gì?",choices:[{jp:"かならず　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ok:true},{jp:"うごかしたまま　あらいます。",ok:false},{jp:"あらわなくても　よいです。",ok:false}],ej:"サラダミキサーを　あらうときは　かならず　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ev:"Khi rửa máy trộn salad, bắt buộc phải tắt máy trước."},
+{cat:"第5章　設備・機械・器具",q:"フライヤーは　なにを　する　<ruby>機械<rt>きかい</rt></ruby>ですか？",qvn:"Máy chiên (fryer) dùng để làm gì?",choices:[{jp:"<ruby>食品<rt>しょくひん</rt></ruby>を　あぶらで　あげる　<ruby>機械<rt>きかい</rt></ruby>です。",ok:true},{jp:"<ruby>食品<rt>しょくひん</rt></ruby>を　やく　<ruby>機械<rt>きかい</rt></ruby>です。",ok:false},{jp:"<ruby>食品<rt>しょくひん</rt></ruby>を　むす　<ruby>機械<rt>きかい</rt></ruby>です。",ok:false}],ej:"フライヤーは　<ruby>食品<rt>しょくひん</rt></ruby>を　あぶらで　あげる　<ruby>機械<rt>きかい</rt></ruby>です。",ev:"Fryer là máy dùng để chiên thực phẩm trong dầu."},
+{cat:"第5章　設備・機械・器具",q:"<ruby>機械<rt>きかい</rt></ruby>を　そうじするとき　まず　どうしますか？",qvn:"Khi vệ sinh máy, phải làm gì trước tiên?",choices:[{jp:"<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ok:true},{jp:"うごかしたまま　そうじします。",ok:false},{jp:"みずを　かけます。",ok:false}],ej:"<ruby>機械<rt>きかい</rt></ruby>を　そうじするときは　かならず　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ev:"Khi vệ sinh máy, bắt buộc phải tắt máy trước."},
+{cat:"第5章　設備・機械・器具",q:"<ruby>機械<rt>きかい</rt></ruby>の　とりはずせるところは　どうしますか？",qvn:"Các bộ phận tháo rời được của máy phải làm thế nào?",choices:[{jp:"はずして　そうじします。",ok:true},{jp:"そのまま　そうじします。",ok:false},{jp:"そうじ　しません。",ok:false}],ej:"<ruby>機械<rt>きかい</rt></ruby>の　とりはずせるところは　はずして　そうじします。",ev:"Các bộ phận tháo rời được phải tháo ra để vệ sinh."},
+{cat:"専門級　作業着・衛生",q:"<ruby>作業着<rt>さぎょうぎ</rt></ruby>について　まちがっているのは　どれですか？",qvn:"Điều nào SAI về trang phục làm việc?",choices:[{jp:"<ruby>清潔<rt>せいけつ</rt></ruby>なふくなら　なにを　きても　よいです。",ok:true},{jp:"<ruby>作業着<rt>さぎょうぎ</rt></ruby>は　いつも　<ruby>清潔<rt>せいけつ</rt></ruby>なものを　きます。",ok:false},{jp:"きめられた　きかたを　しなければ　いけません。",ok:false}],ej:"<ruby>清潔<rt>せいけつ</rt></ruby>でも　きめられた　<ruby>作業着<rt>さぎょうぎ</rt></ruby>を　きなければ　いけません。なんでも　きていいわけでは　ありません。",ev:"Dù quần áo sạch, vẫn phải mặc đúng trang phục quy định."},
+{cat:"専門級　作業着・衛生",q:"マスクを　つける　りゆうとして　まちがっているのは　どれですか？",qvn:"Lý do nào SAI về việc đeo khẩu trang?",choices:[{jp:"<ruby>顔<rt>かお</rt></ruby>に　よごれが　つかないようにするため。",ok:true},{jp:"<ruby>口<rt>くち</rt></ruby>の　<ruby>中<rt>なか</rt></ruby>の　<ruby>微生物<rt>びせいぶつ</rt></ruby>が　<ruby>食品<rt>しょくひん</rt></ruby>に　はいらないようにするため。",ok:false},{jp:"<ruby>鼻<rt>はな</rt></ruby>の　<ruby>中<rt>なか</rt></ruby>の　<ruby>微生物<rt>びせいぶつ</rt></ruby>が　<ruby>食品<rt>しょくひん</rt></ruby>に　はいらないようにするため。",ok:false}],ej:"マスクは　<ruby>口<rt>くち</rt></ruby>や　<ruby>鼻<rt>はな</rt></ruby>からの　<ruby>微生物<rt>びせいぶつ</rt></ruby>が　<ruby>食品<rt>しょくひん</rt></ruby>に　はいらないように　つけます。<ruby>顔<rt>かお</rt></ruby>の　よごれのためでは　ありません。",ev:"Đeo khẩu trang để vi khuẩn từ miệng và mũi không vào thực phẩm."},
+{cat:"専門級　作業着・衛生",q:"てぶくろを　つける　りゆうとして　ただしいのは　どれですか？",qvn:"Lý do nào ĐÚNG về việc đeo găng tay?",choices:[{jp:"<ruby>手<rt>て</rt></ruby>の　<ruby>表面<rt>ひょうめん</rt></ruby>に　いる　<ruby>微生物<rt>びせいぶつ</rt></ruby>が　<ruby>食品<rt>しょくひん</rt></ruby>に　つかないようにするため。",ok:true},{jp:"<ruby>手<rt>て</rt></ruby>が　よごれないようにするため。",ok:false},{jp:"<ruby>手<rt>て</rt></ruby>が　つめたくならないようにするため。",ok:false}],ej:"てぶくろを　つける　りゆうは　<ruby>手<rt>て</rt></ruby>の　<ruby>表面<rt>ひょうめん</rt></ruby>に　いる　<ruby>微生物<rt>びせいぶつ</rt></ruby>が　<ruby>食品<rt>しょくひん</rt></ruby>に　つかないようにするためです。",ev:"Đeo găng tay để vi khuẩn trên tay không dây vào thực phẩm."},
+{cat:"専門級　作業着・衛生",q:"<ruby>作業場<rt>さぎょうば</rt></ruby>に　もって　はいっても　よいものは　どれですか？",qvn:"Vật nào được mang vào nơi làm việc?",choices:[{jp:"ロッカーの　かぎ。",ok:true},{jp:"おかねや　たばこ。",ok:false},{jp:"あめや　くすり。",ok:false}],ej:"<ruby>作業場<rt>さぎょうば</rt></ruby>に　もって　はいっても　よいものは　ロッカーの　かぎです。",ev:"Vật được phép mang vào là chìa khóa tủ."},
+{cat:"専門級　衛生管理",q:"きぐを　あらうときに　つかうものは　どれですか？",qvn:"Dùng gì để rửa dụng cụ?",choices:[{jp:"せんじょうざいを　つかって　あらいます。",ok:true},{jp:"さっきんざいを　つかって　あらいます。",ok:false},{jp:"アルコールを　つかって　あらいます。",ok:false}],ej:"きぐを　あらうときは　せんじょうざいを　つかいます。さっきんは　あらった　あとです。",ev:"Rửa dụng cụ bằng chất tẩy rửa. Khử trùng thực hiện sau khi rửa sạch."},
+{cat:"専門級　衛生管理",q:"さっきんざいで　ちょうりきぐを　しょうどくする　ほうほうとして　ただしいのは　どれですか？",qvn:"Cách đúng để khử trùng dụng cụ nấu ăn là gì?",choices:[{jp:"ちょうりきぐを　あらって　かわかして　から　しょうどくします。",ok:true},{jp:"ちょうりきぐを　あらう　まえに　しょうどくします。",ok:false},{jp:"しょうどくする　まえに　みずを　つけます。",ok:false}],ej:"ちょうりきぐは　あらって　かわかして　から　しょうどくします。",ev:"Dụng cụ phải rửa sạch, lau khô rồi mới khử trùng."},
+{cat:"専門級　衛生管理",q:"さっきんした　<ruby>食品<rt>しょくひん</rt></ruby>は　てぶくろを　つけていない　てで　もっても　よいですか？",qvn:"Có được cầm thực phẩm đã tiệt trùng bằng tay không găng không?",choices:[{jp:"いいえ、いけません。",ok:true},{jp:"はい、よいです。",ok:false},{jp:"きれいなら　よいです。",ok:false}],ej:"さっきんした　<ruby>食品<rt>しょくひん</rt></ruby>は　てぶくろを　つけていない　てで　もっては　いけません。",ev:"Không được cầm thực phẩm đã tiệt trùng bằng tay không đeo găng."},
+{cat:"専門級　安全",q:"<ruby>作業場<rt>さぎょうば</rt></ruby>で　ころばないために　まちがっているのは　どれですか？",qvn:"Điều nào SAI về việc phòng ngã?",choices:[{jp:"くつは　うらの　みぞが　すくなくなったものを　はきます。",ok:true},{jp:"<ruby>床<rt>ゆか</rt></ruby>が　ぬれていたら　すぐに　ふきます。",ok:false},{jp:"<ruby>階段<rt>かいだん</rt></ruby>を　のぼるときは　てすりを　つかみます。",ok:false}],ej:"くつは　うらの　みぞが　しっかりある　すべりにくいものを　はかなければ　いけません。",ev:"Phải mang giày có đế còn rãnh chống trượt."},
+{cat:"専門級　安全",q:"<ruby>工場<rt>こうじょう</rt></ruby>の　なかで　みに　きても　よいものは　どれですか？",qvn:"Vật nào được phép đeo/mang trong nhà xưởng?",choices:[{jp:"めがね。",ok:true},{jp:"ゆびわや　イヤリング。",ok:false},{jp:"わゴム。",ok:false}],ej:"<ruby>工場<rt>こうじょう</rt></ruby>の　なかで　みに　きても　よいのは　めがねです。ゆびわ・イヤリング・わゴムは　いけません。",ev:"Trong nhà xưởng chỉ được đeo kính mắt."},
+{cat:"専門級　器具・作業",q:"つかった　きぐの　かたづけで　まちがったものは　どれですか？",qvn:"Điều nào SAI về cách thu dọn dụng cụ?",choices:[{jp:"だれかが　つかうと　おもったので　そのまま　さぎょうばに　おきます。",ok:true},{jp:"つかった　きぐは　もとの　ばしょに　もどします。",ok:false},{jp:"つぎに　つかう　ひとに　わたします。",ok:false}],ej:"つかった　きぐは　かならず　もとの　ばしょに　もどします。",ev:"Dụng cụ đã dùng phải được trả về đúng vị trí."},
+{cat:"専門級　器具・作業",q:"まないたを　おゆで　しょうどくするときは　どんな　おゆを　つかいますか？",qvn:"Khi khử trùng thớt bằng nước nóng, dùng nước như thế nào?",choices:[{jp:"あつい　おゆで　おこないます。",ok:true},{jp:"ぬるいおゆで　おこないます。",ok:false},{jp:"つめたいみずで　よいです。",ok:false}],ej:"まないたを　おゆで　しょうどくするときは　あつい　おゆで　おこないます。ぬるいおゆでは　いけません。",ev:"Khi khử trùng thớt bằng nước nóng, phải dùng nước thật nóng."},
+{cat:"専門級　衛生管理",q:"あげるときの　おんどは　たかければ　たかいほど　よいですか？",qvn:"Nhiệt độ chiên có phải cứ cao hơn là tốt hơn không?",choices:[{jp:"いいえ、てきせつな　おんどを　まもります。",ok:true},{jp:"はい、たかいほど　よいです。",ok:false},{jp:"おんどは　かんけい　ありません。",ok:false}],ej:"あげるときの　おんどは　たかければ　よいわけでは　ありません。てきせつな　おんどを　まもります。",ev:"Nhiệt độ chiên không phải cứ cao hơn là tốt. Phải duy trì nhiệt độ phù hợp."},
+{cat:"専門級　衛生管理",q:"しごとちゅうに　たいちょうが　わるくなったとき　どうしますか？",qvn:"Khi cảm thấy không khỏe trong lúc làm việc, phải làm gì?",choices:[{jp:"すぐに　じょうしに　ほうこくします。",ok:true},{jp:"がまんして　しごとを　つづけます。",ok:false},{jp:"じょうしに　ほうこくせずに　かえります。",ok:false}],ej:"しごとちゅうに　たいちょうが　わるくなったときは　すぐに　じょうしに　ほうこくします。",ev:"Khi không khỏe, phải báo cáo ngay với cấp trên."},
+{cat:"専門級　衛生管理",q:"てあらいについて　まちがっているのは　どれですか？",qvn:"Điều nào SAI về việc rửa tay?",choices:[{jp:"つめの　なかは　あらわなくても　よいです。",ok:true},{jp:"てに　ついた　よごれや　びせいぶつを　とるために　おこないます。",ok:false},{jp:"ゆびのあいだや　てくびまで　しっかり　あらいます。",ok:false}],ej:"つめの　なかも　しっかり　あらわなければ　いけません。ゆびのあいだや　てくびまで　ていねいに　あらいます。",ev:"Phải rửa kỹ cả bên trong móng tay, đến kẽ ngón tay và cổ tay."},
+{cat:"専門級　衛生管理",q:"さっきんざいを　つかうときに　ちゅういするのは　のうどと　なんですか？",qvn:"Khi dùng chất diệt khuẩn, cần chú ý nồng độ và điều gì?",choices:[{jp:"さっきんする　じかん。",ok:true},{jp:"さっきんざいの　おんど。",ok:false},{jp:"さっきんざいの　いろ。",ok:false}],ej:"さっきんざいを　つかうときに　ちゅういするのは　のうどと　さっきんする　じかんです。",ev:"Khi dùng chất diệt khuẩn, cần chú ý nồng độ và thời gian khử trùng."},
+{cat:"専門級　安全",q:"スライサーを　あらうときは　どうしますか？",qvn:"Khi rửa máy thái, phải làm gì?",choices:[{jp:"かならず　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ok:true},{jp:"うごかしたまま　あらいます。",ok:false},{jp:"みずを　かけるだけで　よいです。",ok:false}],ej:"スライサーを　あらうときは　かならず　<ruby>機械<rt>きかい</rt></ruby>を　とめます。",ev:"Khi rửa máy thái, bắt buộc phải tắt máy trước."},
+{cat:"専門級　安全",q:"フライヤーの　あぶらを　こうかんするとき　どうしますか？",qvn:"Khi thay dầu fryer, phải làm gì?",choices:[{jp:"あぶらの　おんどを　かくにんして　から　おこないます。",ok:true},{jp:"おんどを　かくにんしないで　こうかんします。",ok:false},{jp:"フライヤーを　うごかしながら　こうかんします。",ok:false}],ej:"フライヤーの　あぶらを　こうかんするときは　かならず　あぶらの　おんどを　かくにんして　から　おこないます。",ev:"Khi thay dầu fryer, phải kiểm tra nhiệt độ dầu trước."},
+{cat:"専門級　作業",q:"さぎょうきろくは　いつ　つけますか？",qvn:"Nhật ký làm việc phải ghi khi nào?",choices:[{jp:"おんどや　のうどを　はかったら　すぐに　きろくします。",ok:true},{jp:"あとで　まとめて　きろくします。",ok:false},{jp:"いつもと　おなじなら　きろく　しません。",ok:false}],ej:"おんどや　のうどを　はかったら　すぐに　きろくします。あとで　まとめると　まちがいが　おきます。",ev:"Sau khi đo, phải ghi chép ngay. Ghi sau dễ gây nhầm lẫn."},
+{cat:"専門級　作業",q:"けんこうチェックについて　まちがっているのは　どれですか？",qvn:"Điều nào SAI về kiểm tra sức khỏe?",choices:[{jp:"おなかが　いたくても　ほうこくしませんでした。",ok:true},{jp:"ゆびに　けがを　していたので　ほうこくしました。",ok:false},{jp:"ねつが　38℃あったので　じょうしに　ほうこくしました。",ok:false}],ej:"たいちょうが　わるいときは　かならず　じょうしに　ほうこくします。がまんして　しごとを　するのは　いけません。",ev:"Khi không khỏe, bắt buộc phải báo cáo cấp trên."},
+{cat:"専門級　作業",q:"さらだや　あえものを　つくるとき　きぐは　どうしますか？",qvn:"Khi làm salad và món trộn, dụng cụ phải như thế nào?",choices:[{jp:"しょうどくした　きぐを　つかいます。",ok:true},{jp:"きぐを　しょうどくしなくても　よいです。",ok:false},{jp:"あらうだけで　よいです。",ok:false}],ej:"さらだや　あえものを　つくるときは　しょうどくした　きぐを　つかいます。",ev:"Khi làm salad và món trộn, phải dùng dụng cụ đã khử trùng."},
+{cat:"専門級　作業",q:"めんを　ゆでるときの　おんどは　ひくいほど　よいですか？",qvn:"Khi luộc mì, nhiệt độ thấp hơn có tốt hơn không?",choices:[{jp:"いいえ、てきせつな　おんどで　ゆでます。",ok:true},{jp:"はい、ひくいほど　よいです。",ok:false},{jp:"おんどは　かんけい　ありません。",ok:false}],ej:"めんを　ゆでるときは　てきせつな　おんどで　ゆでます。おんどが　ひくいほど　よいわけでは　ありません。",ev:"Khi luộc mì phải dùng nhiệt độ phù hợp."},
+{cat:"専門級　作業",q:"れいとうひんが　いちど　とけたら　また　れいとうしても　よいですか？",qvn:"Thực phẩm đã tan đông có được đông lạnh lại không?",choices:[{jp:"いいえ、いけません。",ok:true},{jp:"はい、よいです。",ok:false},{jp:"すぐなら　よいです。",ok:false}],ej:"れいとうひんが　いちど　とけたら　また　れいとうしては　いけません。",ev:"Thực phẩm đã tan đông không được đông lạnh lại."},
+{cat:"専門級　作業",q:"にるときは　おんどと　なにが　じゅうようですか？",qvn:"Khi ninh/luộc, nhiệt độ và gì quan trọng?",choices:[{jp:"じかんも　じゅうようです。",ok:true},{jp:"おんどだけで　よいです。",ok:false},{jp:"じかんは　かんけい　ありません。",ok:false}],ej:"にるときは　おんどと　じかんの　りょうほうが　じゅうようです。",ev:"Khi ninh/luộc, cả nhiệt độ lẫn thời gian đều quan trọng."},
+{cat:"専門級　作業",q:"あえるときは　どのように　まぜますか？",qvn:"Khi trộn, phải trộn như thế nào?",choices:[{jp:"きんいつに　なるように　まぜます。",ok:true},{jp:"かるく　まぜるだけで　よいです。",ok:false},{jp:"<ruby>機械<rt>きかい</rt></ruby>を　つかわなくても　よいです。",ok:false}],ej:"あえるときは　きんいつに　なるように　まぜます。",ev:"Khi trộn, phải trộn đều đặn, đồng đều."},
+{cat:"専門級　安全",q:"フライヤーは　なにを　する　<ruby>機械<rt>きかい</rt></ruby>ですか？",qvn:"Fryer là máy dùng để làm gì?",choices:[{jp:"あぶらで　あげる　<ruby>機械<rt>きかい</rt></ruby>です。",ok:true},{jp:"やく　<ruby>機械<rt>きかい</rt></ruby>です。",ok:false},{jp:"むす　<ruby>機械<rt>きかい</rt></ruby>です。",ok:false}],ej:"フライヤーは　あぶらで　あげる　<ruby>機械<rt>きかい</rt></ruby>です。",ev:"Fryer là máy chiên thực phẩm trong dầu."},
+{cat:"専門級　安全",q:"<ruby>機械<rt>きかい</rt></ruby>を　みずで　ながすだけで　そうじして　よいですか？",qvn:"Có được chỉ xối nước để vệ sinh máy không?",choices:[{jp:"いいえ、きちんと　そうじします。",ok:true},{jp:"はい、それで　よいです。",ok:false},{jp:"つかいかたに　よります。",ok:false}],ej:"<ruby>機械<rt>きかい</rt></ruby>を　みずで　ながすだけでは　いけません。きちんと　そうじします。",ev:"Không thể chỉ xối nước để vệ sinh máy."}
+];
+
+var TOTAL=20,cur=0,score=0,answered=false,order=[],cats={};
+
+function shuffle(a){return a.slice().sort(function(){return Math.random()-0.5;})}
+
+function showPage(id){
+  var pages=['home-page','quiz-page','score-page'];
+  for(var i=0;i<pages.length;i++){
+    var el=document.getElementById(pages[i]);
+    el.classList.remove('active');
+  }
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function hideSplash(){
+  var s=document.getElementById('splash');
+  s.style.opacity='0';
+  s.style.transition='opacity 0.35s';
+  setTimeout(function(){
+    s.style.display='none';
+    showPage('home-page');
+  },380);
+}
+
+window.addEventListener('load',function(){
+  setTimeout(hideSplash,1500);
+});
+
+function startQuiz(){
+  order=shuffle(Q.map(function(_,i){return i;})).slice(0,TOTAL);
+  cur=0;score=0;answered=false;cats={};
+  showPage('quiz-page');
+  render();
+}
+
+function render(){
+  if(cur>=TOTAL){showScore();return;}
+  var q=Q[order[cur]];
+  document.getElementById('prog').style.width=(cur/TOTAL*100)+'%';
+  document.getElementById('hcount').textContent=(cur+1)+' / '+TOTAL;
+  document.getElementById('btn-bar').style.display='none';
+  var ch='';
+  for(var i=0;i<q.choices.length;i++){
+    ch+='<button class="choice" onclick="answer('+i+')" id="c'+i+'"><div class="num">'+['①','②','③'][i]+'</div><div class="jp">'+q.choices[i].jp+'</div></button>';
+  }
+  document.getElementById('quiz-area').innerHTML=
+    '<div class="card"><div class="cat-badge">'+q.cat+'</div><div class="q-text">'+q.q+'</div></div>'+
+    '<div class="choices">'+ch+'</div>'+
+    '<div class="ans-card" id="ans-card">'+
+      '<div class="ans-label">❓ 問題 / Câu hỏi</div>'+
+      '<div class="ans-q-jp">'+q.q+'</div>'+
+      '<div class="ans-q-vn">'+q.qvn+'</div>'+
+      '<hr class="divider">'+
+      '<div class="ans-result" id="ans-result"></div>'+
+      '<div class="exp-jp" id="exp-jp"></div>'+
+      '<div class="exp-vn" id="exp-vn"></div>'+
+    '</div>';
+  document.getElementById('qscroll').scrollTop=0;
+  answered=false;
+}
+
+function answer(i){
+  if(answered)return;
+  answered=true;
+  var q=Q[order[cur]];
+  var correct=q.choices.findIndex(function(c){return c.ok;});
+  var btns=document.querySelectorAll('.choice');
+  for(var b=0;b<btns.length;b++){btns[b].disabled=true;}
+  btns[correct].classList.add('correct');
+  if(i!==correct){btns[i].classList.add('wrong');}
+  var ok=i===correct;
+  if(ok)score++;
+  if(!cats[q.cat])cats[q.cat]={ok:0,t:0};
+  cats[q.cat].t++;
+  if(ok)cats[q.cat].ok++;
+  var res=document.getElementById('ans-result');
+  res.className='ans-result '+(ok?'ok':'ng');
+  res.textContent=ok?'✔ せいかい！ / Đúng rồi!':'✘ ちがいます / Sai rồi';
+  document.getElementById('exp-jp').innerHTML=q.ej;
+  document.getElementById('exp-vn').textContent=q.ev;
+  document.getElementById('ans-card').classList.add('show');
+  var bar=document.getElementById('btn-bar');
+  var btn=document.getElementById('btn-next');
+  btn.textContent=cur+1<TOTAL?'次の問題へ →':'結果をみる →';
+  bar.style.display='block';
+  setTimeout(function(){
+    var ac=document.getElementById('ans-card');
+    if(ac)ac.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },150);
+}
+
+function next(){cur++;render();}
+
+function showScore(){
+  showPage('score-page');
+  var pct=Math.round(score/TOTAL*100);
+  document.getElementById('sc-num').textContent=score;
+  document.getElementById('sc-den').textContent='/ '+TOTAL;
+  document.getElementById('sc-pct').textContent=pct+'点';
+  var msg,mvn;
+  if(pct>=90){msg='完璧！すばらしい！🎉';mvn='Hoàn hảo! Xuất sắc!';}
+  else if(pct>=70){msg='よくできました！💪';mvn='Khá tốt! Cố thêm!';}
+  else if(pct>=50){msg='もう少しです！';mvn='Gần rồi! Luyện thêm nhé!';}
+  else{msg='もう一度べんきょうしましょう！📚';mvn='Hãy ôn lại và thử lại!';}
+  document.getElementById('sc-msg').textContent=msg;
+  document.getElementById('sc-mvn').textContent=mvn;
+  var bd='';
+  var keys=Object.keys(cats);
+  for(var k=0;k<keys.length;k++){
+    var v=cats[keys[k]];
+    bd+='<div class="bd-item"><div class="bd-cat">'+keys[k]+'</div><div class="bd-sc">'+v.ok+'/'+v.t+'</div></div>';
+  }
+  document.getElementById('bd-grid').innerHTML=bd;
+}
+
+function goHome(){showPage('home-page');}
+</script>
+</body>
+</html>
